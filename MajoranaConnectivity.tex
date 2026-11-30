@@ -1,0 +1,77 @@
+\documentclass[a4paper,11pt,fontset=fandol,scheme=plain]{ctexart}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={单纯 Majorana 代数的非零乘法图连通}}
+\setlength{\parskip}{0.28em}
+\linespread{1.16}
+\renewcommand{\refname}{参考文献}
+\DeclareMathOperator{\Ann}{Ann}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 单纯 Majorana 代数的非零乘法图连通\\[0.5em]}
+{\large Question 9.6 与 Problem 3.12 的证明}
+\end{center}
+
+\noindent\textbf{摘要}\quad
+本文证明单纯 Majorana 代数的生成轴非零乘法图总是连通。利用 Norton 不等式在取等点处的消项，可知任一子代数的零化子仍是子代数。两组轴之间的乘积若全为零，各自生成的子代数之间的乘积也全为零。图不连通便会产生非零真理想。配套 Lean 代码验证该证明。
+
+\section{问题与定理}
+
+Majorana 代数以魔群的 Griess 代数为原型。它是具有 Monster 融合律 $\mathcal M(1/4,1/32)$ 的实交换轴代数，配备正定的 Frobenius 形式并满足 Norton 不等式。轴是非零幂等元。对指定的生成轴集 $X$，定义图 $\Delta(X)$ 的顶点为 $X$，相异的 $a,b\in X$ 当且仅当 $ab\ne0$ 时相邻。Mamontov、Shpectorov 与 Zhelyabin 的 Question~9.6 问，单纯 Majorana 代数的 $\Delta(X)$ 是否必连通。Gorshkov 与 Shpectorov 在 Problem~3.12 复述了此题。\cite{msz,gs}
+
+\noindent\textbf{定理.}\quad
+设 $A$ 为单纯的实交换代数，$X$ 为非空的非零幂等元生成集。若 $A$ 配备非退化的 Frobenius 形式并满足 Norton 不等式，则 $\Delta(X)$ 连通。
+
+这里代数乘法允许不结合，生成子代数也无须含单位元。理想是满足 $AI\subseteq I$ 的实线性子空间 $I\subseteq A$。正定形式非退化，故定理涵盖原题。
+
+\section{子代数的零化子}
+
+以 $\langle\ ,\ \rangle$ 表示 Frobenius 形式，即满足 $\langle uv,w\rangle=\langle u,vw\rangle$ 的对称实双线性形式。Norton 不等式为
+\[
+D(u,v)=\langle u^2,v^2\rangle-\langle uv,uv\rangle\ge 0
+\qquad(u,v\in A).
+\]
+设 $C$ 是子代数，令 $\Ann(C)=\{x\in A : xc=0\text{ 对一切 }c\in C\}$。这是线性子空间。取 $x\in\Ann(C)$ 和 $a\in C$，有 $xa=xa^2=0$，从而 $D(x,a)=\langle x,xa^2\rangle=0$。对任意 $y\in A$ 和 $t\in\mathbb R$ 展开不等式，得到
+\[
+0\le D(x,a+ty)=2t\langle (x^2)a,y\rangle+t^2D(x,y).
+\]
+这个二次多项式在 $t=0$ 取最小值，线性项系数必为零。形式的非退化性给出 $(x^2)a=0$，故 $x^2\in\Ann(C)$。对 $x,z\in\Ann(C)$ 应用 $2xz=(x+z)^2-x^2-z^2$，即得 $xz\in\Ann(C)$。
+
+\clearpage
+
+\section{从生成轴到理想}
+
+若图不连通，取一个连通分量的顶点集 $X_1$，令 $X_2=X\setminus X_1$。两集均非空，且 $X_1 X_2=0$，这里等号表示所有跨集乘积均为零。记 $C=\langle X_1\rangle_{\rm alg}$ 与 $E=\langle X_2\rangle_{\rm alg}$ 为生成的子代数。
+
+每个 $a\in X_1$ 都是幂等元，所以 $\mathbb R a$ 是子代数。由 $X_2\subseteq\Ann(\mathbb R a)$ 和上一节的闭合性，得到 $E\subseteq\Ann(\mathbb R a)$，即 $aE=0$。再用同一闭合性，$X_1\subseteq\Ann(E)$ 推出 $C\subseteq\Ann(E)$，故 $CE=0$。
+
+于是 $C+E$ 对乘法封闭且包含 $X$，因而等于 $A$。对 $c\in C$ 与 $u=c'+e'\in C+E$，有 $uc=c'c\in C$，故 $C$ 是理想。它包含 $X_1$ 中的非零元。若 $b\in X_2$，则 $b\in E$ 且 $b^2=b\ne0$。一旦 $b\in C$，就会与 $CE=0$ 矛盾。于是 $C$ 为非零真理想，与单纯性矛盾。
+
+\section{先例与形式化}
+
+Ivanov、Pasechnik、Seress 与 Shpectorov 的作者公开早稿 Lemma~1.10(i) 已给出广义的结合判据。取其两个输入为 $a\in C$ 与 $x\in\Ann(C)$，再以 $x$ 作第三个乘数，就可推出 $(x^2)a=0$。同文刊本的 Lemma~1.10 陈述为 Majorana 轴与其零特征向量的结合性。Fox 的式~(6.1) 与 Castillo-Ramírez 的第~3 节也给出相应的正半定性表述与消项工具。本文借此把零乘积从轴集传递到生成子代数，并构造非零真理想，回答上述连通性问题。Khasraw、McInroy 与 Shpectorov 的分解猜想适用于整个 Monster 型本原轴代数类，编号为 2018 年预印本 Conjecture~6.2、刊本 Conjecture~6.4。\cite{ipss,fox,cr,kms}
+
+配套代码使用 Mathlib 的非幺非结合子代数与简单图。以下主定理在 Lean 与 Mathlib 4.21.0 下通过严格编译。
+\par\smallskip\noindent\hspace{2em}\texttt{MajoranaConnectivity.majorana\_connected}\par\smallskip
+\texttt{\#print axioms} 仅报告 \texttt{propext}、\texttt{Classical.choice} 和 \texttt{Quot.sound}。
+
+\begin{thebibliography}{9}
+\small
+\bibitem{msz} A.~Mamontov, S.~Shpectorov, V.~Zhelyabin.
+\emph{Radicals in primitive axial algebras}. \href{https://arxiv.org/html/2602.11984v1\#S9}{arXiv:2602.11984} (2026), Question~9.6.
+\bibitem{gs} I.~Gorshkov, S.~Shpectorov.
+\emph{Axial Algebras: Questions and Conjectures}. \href{https://arxiv.org/html/2606.30048v1\#S3}{arXiv:2606.30048} (2026), Problem~3.12.
+\bibitem{ipss} A.~A.~Ivanov, D.~V.~Pasechnik, Á.~Seress, S.~Shpectorov.
+\emph{Majorana representations of the symmetric group of degree 4}. J. Algebra 324 (2010), 2432--2463.
+\href{https://doi.org/10.1016/j.jalgebra.2010.07.015}{期刊版}，\href{https://www.researchgate.net/publication/222421658_Majorana_representations_of_the_symmetric_group_of_degree_4}{作者公开早稿}。
+\bibitem{fox} D.~J.~F.~Fox. \emph{Sectional nonassociativity of metrized algebras}.
+Ann. Mat. Pura Appl. 203 (2024), 499--532. \href{https://doi.org/10.1007/s10231-023-01372-5}{式~(6.1)}。
+\bibitem{cr} A.~Castillo-Ramírez. \emph{Fusion rules from the Norton inequality}.
+\href{https://arxiv.org/html/2607.03237v3\#S3}{arXiv:2607.03237v3} (2026), 第~3 节。
+\bibitem{kms} S.~M.~S.~Khasraw, J.~McInroy, S.~Shpectorov.
+\emph{On the structure of axial algebras}. Trans. Amer. Math. Soc. 373 (2020), 2135--2156.
+\href{https://doi.org/10.1090/tran/7979}{期刊版}，\href{https://arxiv.org/abs/1809.10132}{2018 年预印本}。
+\end{thebibliography}
+\end{document}
